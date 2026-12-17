@@ -13,6 +13,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added asPredicate() and asMatchPredicate().
+ * See FORK.md.
+ */
 
 /*
  *  Licensed to the Apache Software Foundation (ASF) under one or more
@@ -41,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Predicate;
 
 public final class TPattern implements Serializable {
 
@@ -158,6 +163,26 @@ public final class TPattern implements Serializable {
      */
     public TMatcher matcher(CharSequence input) {
         return new TMatcher(this, input);
+    }
+
+    /**
+     * Returns a predicate that is true for strings in which this pattern can be found.
+     * Every test uses a new matcher, so the predicate has no state and may be reused.
+     *
+     * @return a predicate backed by {@link TMatcher#find()}.
+     */
+    public Predicate<String> asPredicate() {
+        return input -> matcher(input).find();
+    }
+
+    /**
+     * Returns a predicate that is true for strings that this pattern matches entirely.
+     * Every test uses a new matcher, so the predicate has no state and may be reused.
+     *
+     * @return a predicate backed by {@link TMatcher#matches()}.
+     */
+    public Predicate<String> asMatchPredicate() {
+        return input -> matcher(input).matches();
     }
 
     /**

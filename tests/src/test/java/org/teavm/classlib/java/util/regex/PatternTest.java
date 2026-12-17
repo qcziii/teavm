@@ -13,6 +13,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added tests for asPredicate() and asMatchPredicate().
+ * See FORK.md.
+ */
 
 /*
  *  Licensed to the Apache Software Foundation (ASF) under one or more
@@ -41,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -60,6 +65,38 @@ public class PatternTest {
                     + "i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z)*(1|2|3|4|5|6|7|8|9|0)*|while|for|struct|if|do",
             "x(?c)y", "x(?cc)y", "x(?:c)y"
     };
+
+    @Test
+    public void asPredicateFindsOccurrence() {
+        Predicate<String> predicate = Pattern.compile("b+").asPredicate();
+        assertTrue(predicate.test("abbc"));
+        assertTrue(predicate.test("b"));
+        assertFalse(predicate.test("ac"));
+        assertFalse(predicate.test(""));
+        assertTrue(predicate.test("xbx"));
+    }
+
+    @Test
+    public void asPredicateKeepsFlagsAndHasNoState() {
+        Predicate<String> predicate = Pattern.compile("ab", Pattern.CASE_INSENSITIVE).asPredicate();
+        for (int i = 0; i < 3; ++i) {
+            assertTrue(predicate.test("xxAByy"));
+            assertFalse(predicate.test("xxayy"));
+        }
+        assertThrows(NullPointerException.class, () -> predicate.test(null));
+    }
+
+    @Test
+    public void asMatchPredicateRequiresWholeInput() {
+        Predicate<String> predicate = Pattern.compile("b+").asMatchPredicate();
+        assertTrue(predicate.test("b"));
+        assertTrue(predicate.test("bbb"));
+        assertFalse(predicate.test("abb"));
+        assertFalse(predicate.test("bba"));
+        assertFalse(predicate.test(""));
+        assertTrue(predicate.test("bb"));
+        assertThrows(NullPointerException.class, () -> predicate.test(null));
+    }
 
     @Test
     public void testCommentsInPattern() {

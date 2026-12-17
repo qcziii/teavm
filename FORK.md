@@ -45,7 +45,7 @@ Additions of the T308c step (each in its own commit on top of the stack, with te
 | `TConsoleInputStream`, `StdinBuffer` | `StandardInputTest` | `System.in` reads synchronously from an in-memory buffer set before the program starts |
 | `org.threeten.bp.Duration` | `TestDuration` | `toHoursPart()` and `toMinutesPart()` rewritten from `getSeconds()` (similarity audit of the first version) |
 
-Additions of the compat.2 step (written from the Java 25 API specification by an author who did not read OpenJDK; Apache Harmony, being a Java 6 library, has no counterpart of these methods, so nothing was ported and `NOTICE` is unchanged):
+Additions of the compat.2 step (no OpenJDK sources were read for this step. `Stream.ofNullable` and `Duration.toSecondsPart()` were written from the Java 25 API specification; the `TIterateStream` change and the two `Pattern` predicates come from earlier project drafts prepared in an environment without OpenJDK sources, with identifiers renamed. Apache Harmony, being a Java 6 library, has no counterpart of these methods, so nothing was ported and `NOTICE` is unchanged):
 
 | Class | Test | Change |
 |---|---|---|

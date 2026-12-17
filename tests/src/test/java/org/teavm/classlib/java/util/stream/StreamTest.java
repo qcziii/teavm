@@ -136,12 +136,18 @@ public class StreamTest {
     @Test
     public void iterateIteratorFailsOnlyWhenSuccessorIsRequested() {
         IllegalStateException failure = new IllegalStateException("successor");
+        int[] calls = { 0 };
         Iterator<Integer> iterator = Stream.iterate(1, n -> {
+            calls[0]++;
             throw failure;
         }).iterator();
         assertTrue(iterator.hasNext());
         assertEquals(Integer.valueOf(1), iterator.next());
+        assertEquals(0, calls[0]);
         assertSame(failure, assertThrows(IllegalStateException.class, iterator::hasNext));
+        assertEquals(1, calls[0]);
+        assertSame(failure, assertThrows(IllegalStateException.class, iterator::hasNext));
+        assertEquals(2, calls[0]);
     }
 
     @Test

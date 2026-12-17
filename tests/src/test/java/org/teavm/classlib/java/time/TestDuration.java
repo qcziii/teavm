@@ -44,6 +44,10 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added tests for toHoursPart() and toMinutesPart().
+ * See FORK.md.
+ */
 package org.teavm.classlib.java.time;
 
 import static java.time.temporal.ChronoUnit.DAYS;

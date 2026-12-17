@@ -23,8 +23,10 @@ the fork only.
 
 ## Fixes
 
-Each fix has a test that fails before the change and passes after it. Files changed by a fix carry a modification
-notice in the header (Apache License 2.0, section 4(b)); the last commit of the stack adds these notices.
+Each fix has a test that fails before the change and passes after it. Files changed by a fix (the class library files and
+the test files listed in the table) carry a modification
+notice in the header (Apache License 2.0, section 4(b)). The notices are added by two commits at the end of the stack
+(the first for the class library files, the second for the test files).
 
 | Commit | Class | Test | Change |
 |---|---|---|---|

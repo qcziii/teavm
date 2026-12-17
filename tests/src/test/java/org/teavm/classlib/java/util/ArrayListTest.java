@@ -13,6 +13,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added ListIterator tests (exhaustion and add).
+ * See FORK.md.
+ */
 package org.teavm.classlib.java.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

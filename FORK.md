@@ -45,6 +45,15 @@ Additions of the T308c step (each in its own commit on top of the stack, with te
 | `TConsoleInputStream`, `StdinBuffer` | `StandardInputTest` | `System.in` reads synchronously from an in-memory buffer set before the program starts |
 | `org.threeten.bp.Duration` | `TestDuration` | `toHoursPart()` and `toMinutesPart()` rewritten from `getSeconds()` (similarity audit of the first version) |
 
+Additions of the compat.2 step (written from the Java 25 API specification by an author who did not read OpenJDK; Apache Harmony, being a Java 6 library, has no counterpart of these methods, so nothing was ported and `NOTICE` is unchanged):
+
+| Class | Test | Change |
+|---|---|---|
+| `TPattern` | `PatternTest` | `Pattern.asPredicate()` and `asMatchPredicate()` |
+| `TStream` | `StreamTest` | `Stream.ofNullable(T)` |
+| `TIterateStream` | `StreamTest` | `Stream.iterate` computes the successor only when the next element is requested |
+| `org.threeten.bp.Duration` | `TestDuration` | `toSecondsPart()` |
+
 ## Code ported from Apache Harmony
 
 Apache Harmony (Apache License 2.0) is the one allowed source of ported code. Ported files keep the Apache Software

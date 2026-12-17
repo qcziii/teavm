@@ -44,6 +44,10 @@
  * NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added toHoursPart() and toMinutesPart().
+ * See FORK.md.
+ */
 package org.threeten.bp;
 
 import static org.threeten.bp.LocalTime.HOURS_PER_DAY;

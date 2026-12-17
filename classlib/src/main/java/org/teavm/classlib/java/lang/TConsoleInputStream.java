@@ -13,20 +13,37 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): System.in reads from an in-memory buffer.
+ * See FORK.md.
+ */
 package org.teavm.classlib.java.lang;
 
 import java.io.IOException;
-import org.teavm.classlib.java.io.TEOFException;
+import org.teavm.classlib.impl.console.StdinBuffer;
 import org.teavm.classlib.java.io.TInputStream;
 
 class TConsoleInputStream extends TInputStream {
     @Override
     public int read(byte[] b) throws IOException {
-        throw new TEOFException();
+        return read(b, 0, b.length);
+    }
+
+    @Override
+    public int read(byte[] b, int off, int len) throws IOException {
+        if (off < 0 || len < 0 || len > b.length - off) {
+            throw new IndexOutOfBoundsException();
+        }
+        return StdinBuffer.read(b, off, len);
     }
 
     @Override
     public int read() throws IOException {
-        throw new TEOFException();
+        return StdinBuffer.read();
+    }
+
+    @Override
+    public int available() throws IOException {
+        return StdinBuffer.available();
     }
 }

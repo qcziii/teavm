@@ -18,7 +18,7 @@ the fork only.
 ## Base
 
 - Upstream commit: `630bd7c60a09084fe62d6dc27bc9ba491632e481` (konsoletyper/teavm, `master`).
-- Project version: `0.18.0-SNAPSHOT`. Release tags have the form `v<upstream version>-compat.N`
+- Project version: `0.18.0-compat.1` on the release commit (upstream `0.18.0-SNAPSHOT`). Release tags have the form `v<upstream version>-compat.N`
   (for example `v0.18.0-compat.1`). Tags are immutable; a corrected release gets a new N.
 
 ## Fixes
@@ -67,8 +67,17 @@ starts with `org.teavm.classlib.impl.console.StdinBuffer.set(byte[])` or `set(St
 without it sees an empty input (end of stream, no exception). There is no asynchronous API and no `System.setIn`.
 
 Similarity audit against OpenJDK (before every release): the first six fixes were audited once; only the `Duration`
-parts fix was judged too similar and has been rewritten (T308c). The rewrite, the code ported from Apache Harmony and
-the standard input buffer are audited again before the first release.
+parts fix was judged too similar and has been rewritten (T308c). The rewrite, the code ported from Apache Harmony, the
+standard input buffer and all changed test methods were audited again before release `0.18.0-compat.1`; no fragment was
+judged too similar.
+
+## Releases
+
+Each tag has a GitHub Release with `teavm-<version>-maven-repo.zip` (the Maven repository layout produced by
+`publishAllPublicationsToTeavmRepository`, usable as a `file:` or `https:` repository), `SHA256SUMS`, `LICENSE`, `NOTICE`
+and this file. The release is built from the tagged commit in a container without OpenJDK sources. Applications pin the
+version and the SHA-256 of the archive, never "latest". The binaries are not published to Maven Central and have no
+connection with the upstream release process.
 
 ## Rules
 

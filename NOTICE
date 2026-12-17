@@ -10,3 +10,12 @@ Foundation (http://www.apache.org/).
 =============================================================================
 This product includes software developed by
 Joda.org (http://www.joda.org/).
+
+=============================================================================
+= Additions in the qcziii fork (compat/main)                                 =
+=============================================================================
+This product includes software developed by The Apache Software
+Foundation (Apache Harmony, http://harmony.apache.org/): the classes
+java.util.Scanner and java.util.InputMismatchException, ported to the TeaVM
+class library as TScanner and TInputMismatchException (Apache Harmony
+revision ee663b95e84093405985d9557a925b651a0f69b3, modified; see FORK.md).

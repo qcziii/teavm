@@ -50,8 +50,6 @@
  */
 package org.threeten.bp;
 
-import static org.threeten.bp.LocalTime.HOURS_PER_DAY;
-import static org.threeten.bp.LocalTime.MINUTES_PER_HOUR;
 import static org.threeten.bp.LocalTime.SECONDS_PER_DAY;
 import static org.threeten.bp.LocalTime.SECONDS_PER_HOUR;
 import static org.threeten.bp.LocalTime.SECONDS_PER_MINUTE;
@@ -1208,7 +1206,7 @@ public final class Duration
      * @return the hour remainder, which may be negative
      */
     public int toHoursPart() {
-        return (int) (toHours() % HOURS_PER_DAY);
+        return (int) (seconds % SECONDS_PER_DAY / SECONDS_PER_HOUR);
     }
 
     /**
@@ -1217,7 +1215,7 @@ public final class Duration
      * @return the minute remainder, which may be negative
      */
     public int toMinutesPart() {
-        return (int) (toMinutes() % MINUTES_PER_HOUR);
+        return (int) (seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE);
     }
 
     /**

@@ -45,7 +45,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /*
- * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added toHoursPart() and toMinutesPart().
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added toHoursPart(), toMinutesPart()
+ * and toSecondsPart().
  * See FORK.md.
  */
 package org.threeten.bp;
@@ -1216,6 +1217,16 @@ public final class Duration
      */
     public int toMinutesPart() {
         return (int) (seconds % SECONDS_PER_HOUR / SECONDS_PER_MINUTE);
+    }
+
+    /**
+     * Gets the signed second remainder within a minute, taken from the whole seconds of this duration.
+     * The nanosecond adjustment is not part of the result.
+     *
+     * @return the second remainder, which may be negative
+     */
+    public int toSecondsPart() {
+        return (int) (seconds % SECONDS_PER_MINUTE);
     }
 
     /**

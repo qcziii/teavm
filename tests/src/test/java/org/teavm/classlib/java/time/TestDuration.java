@@ -45,7 +45,8 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 /*
- * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added tests for toHoursPart() and toMinutesPart().
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added tests for toHoursPart(),
+ * toMinutesPart() and toSecondsPart().
  * See FORK.md.
  */
 package org.teavm.classlib.java.time;
@@ -1967,6 +1968,37 @@ public class TestDuration extends AbstractTest {
         Duration duration = Duration.ofSeconds(seconds);
         assertEquals(hours, duration.toHoursPart());
         assertEquals(minutes, duration.toMinutesPart());
+    }
+
+    //-----------------------------------------------------------------------
+    // toSecondsPart()
+    //-----------------------------------------------------------------------
+    @Test
+    public void test_toSecondsPart() {
+        assertEquals(0, Duration.ZERO.toSecondsPart());
+        assertEquals(59, Duration.ofSeconds(59).toSecondsPart());
+        assertEquals(0, Duration.ofSeconds(60).toSecondsPart());
+        assertEquals(1, Duration.ofSeconds(61).toSecondsPart());
+        assertEquals(59, Duration.ofSeconds(3_599).toSecondsPart());
+        assertEquals(-59, Duration.ofSeconds(-59).toSecondsPart());
+        assertEquals(0, Duration.ofSeconds(-60).toSecondsPart());
+        assertEquals(-1, Duration.ofSeconds(-61).toSecondsPart());
+    }
+
+    @Test
+    public void test_toSecondsPart_ignoresNanos() {
+        assertEquals(59, Duration.ofSeconds(59, 999_999_999).toSecondsPart());
+        assertEquals(0, Duration.ofSeconds(60, 1).toSecondsPart());
+        assertEquals(0, Duration.ofSeconds(-60, 1).toSecondsPart());
+        assertEquals(-59, Duration.ofSeconds(-59, 500_000_000).toSecondsPart());
+    }
+
+    @Test
+    public void test_toSecondsPart_longRange() {
+        assertEquals(7, Duration.ofSeconds(Long.MAX_VALUE).toSecondsPart());
+        assertEquals(-8, Duration.ofSeconds(Long.MIN_VALUE).toSecondsPart());
+        assertEquals(1, Duration.ofSeconds(15_461_882_276_461L).toSecondsPart());
+        assertEquals(-1, Duration.ofSeconds(-15_461_882_276_461L).toSecondsPart());
     }
 
     //-----------------------------------------------------------------------

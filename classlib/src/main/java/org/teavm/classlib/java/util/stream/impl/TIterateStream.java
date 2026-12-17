@@ -13,6 +13,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): the successor is computed on demand.
+ * See FORK.md.
+ */
 package org.teavm.classlib.java.util.stream.impl;
 
 import java.util.function.Predicate;
@@ -22,6 +26,8 @@ public class TIterateStream<T> extends TSimpleStreamImpl<T> {
     private T value;
     private Predicate<? super T> pr;
     private UnaryOperator<T> f;
+    private boolean pendingAdvance;
+    private boolean finished;
 
     public TIterateStream(T value, UnaryOperator<T> f) {
         this(value, t -> true, f);
@@ -35,15 +41,20 @@ public class TIterateStream<T> extends TSimpleStreamImpl<T> {
 
     @Override
     public boolean next(Predicate<? super T> consumer) {
-        while (true) {
-            if (!pr.test(value)) {
-                return false;
+        while (!finished) {
+            if (pendingAdvance) {
+                value = f.apply(value);
+                pendingAdvance = false;
             }
-            T valueToReport = value;
-            value = f.apply(value);
-            if (!consumer.test(valueToReport)) {
+            if (!pr.test(value)) {
+                finished = true;
+                break;
+            }
+            pendingAdvance = true;
+            if (!consumer.test(value)) {
                 return true;
             }
         }
+        return false;
     }
 }

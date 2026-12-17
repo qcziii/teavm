@@ -13,6 +13,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added ofNullable(T).
+ * See FORK.md.
+ */
 package org.teavm.classlib.java.util.stream;
 
 import java.util.Comparator;
@@ -167,6 +171,10 @@ public interface TStream<T> extends TBaseStream<T, TStream<T>> {
 
     static <T> TStream<T> of(T t) {
         return new TSingleStreamImpl<>(t);
+    }
+
+    static <T> TStream<T> ofNullable(T t) {
+        return t != null ? new TSingleStreamImpl<>(t) : new TEmptyStreamImpl<>();
     }
 
     @SafeVarargs

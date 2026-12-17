@@ -14,7 +14,8 @@
  *  limitations under the License.
  */
 /*
- * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added Stream.skip(long) test.
+ * Modified in 2026 by qcziii (Apache License 2.0, section 4(b)): added tests for Stream.skip(long),
+ * Stream.ofNullable and lazy Stream.iterate.
  * See FORK.md.
  */
 package org.teavm.classlib.java.util.stream;
@@ -31,6 +32,7 @@ import static org.teavm.classlib.java.util.stream.Helper.testDoubleStream;
 import static org.teavm.classlib.java.util.stream.Helper.testIntStream;
 import static org.teavm.classlib.java.util.stream.Helper.testIntegerStream;
 import static org.teavm.classlib.java.util.stream.Helper.testLongStream;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,6 +55,93 @@ public class StreamTest {
         testIntegerStream(() -> Stream.of(1, 2, 3), 1, 2, 3);
         testIntegerStream(() -> Stream.concat(Stream.of(1), Stream.of(2, 3)), 1, 2, 3);
         testIntegerStream(() -> Stream.concat(Stream.empty(), Stream.of(1, 2, 3)), 1, 2, 3);
+    }
+
+    @Test
+    public void ofNullableWorks() {
+        assertEquals(0, Stream.ofNullable(null).toArray().length);
+        assertArrayEquals(new Object[] { "x" }, Stream.ofNullable("x").toArray());
+        assertEquals(1, Stream.ofNullable("y").count());
+        assertEquals(0, Stream.<String>ofNullable(null).count());
+    }
+
+    @Test
+    public void iterateDoesNotAdvanceBeforeDemand() {
+        List<Integer> advances = new ArrayList<>();
+        Stream<Integer> stream = Stream.iterate(1, n -> {
+            advances.add(n);
+            return n + 1;
+        });
+        assertEquals(Integer.valueOf(1), stream.findFirst().orElseThrow());
+        assertEquals(List.of(), advances);
+    }
+
+    @Test
+    public void iterateWithLimitCallsSuccessorOnlyBetweenElements() {
+        List<Integer> advances = new ArrayList<>();
+        List<Integer> visited = new ArrayList<>();
+        Stream.iterate(1, n -> {
+            advances.add(n);
+            return n + 1;
+        }).limit(3).forEachOrdered(visited::add);
+        assertEquals(List.of(1, 2, 3), visited);
+        assertEquals(List.of(1, 2), advances);
+    }
+
+    @Test
+    public void iterateWithZeroLimitCallsNothing() {
+        assertFalse(Stream.iterate(1, n -> {
+            throw new AssertionError("successor");
+        }).limit(0).findFirst().isPresent());
+    }
+
+    @Test
+    public void iterateWithPredicateTestsEachCandidateOnce() {
+        List<Integer> tested = new ArrayList<>();
+        List<Integer> advances = new ArrayList<>();
+        List<Integer> visited = new ArrayList<>();
+        Stream.iterate(1, n -> {
+            tested.add(n);
+            return n < 3;
+        }, n -> {
+            advances.add(n);
+            return n + 1;
+        }).forEachOrdered(visited::add);
+        assertEquals(List.of(1, 2, 3), tested);
+        assertEquals(List.of(1, 2), advances);
+        assertEquals(List.of(1, 2), visited);
+    }
+
+    @Test
+    public void iterateWithPredicateRejectingSeedStaysEmpty() {
+        List<Integer> tested = new ArrayList<>();
+        Stream<Integer> stream = Stream.iterate(5, n -> {
+            tested.add(n);
+            return false;
+        }, n -> {
+            throw new AssertionError("successor");
+        });
+        assertTrue(tested.isEmpty());
+        assertFalse(stream.findFirst().isPresent());
+        assertEquals(List.of(5), tested);
+    }
+
+    @Test
+    public void iterateWithPredicateFirstElementDoesNotAdvance() {
+        assertEquals(Integer.valueOf(1), Stream.iterate(1, n -> n < 10, n -> {
+            throw new AssertionError("successor");
+        }).findFirst().orElseThrow());
+    }
+
+    @Test
+    public void iterateIteratorFailsOnlyWhenSuccessorIsRequested() {
+        IllegalStateException failure = new IllegalStateException("successor");
+        Iterator<Integer> iterator = Stream.iterate(1, n -> {
+            throw failure;
+        }).iterator();
+        assertTrue(iterator.hasNext());
+        assertEquals(Integer.valueOf(1), iterator.next());
+        assertSame(failure, assertThrows(IllegalStateException.class, iterator::hasNext));
     }
 
     @Test

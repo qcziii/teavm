@@ -37,7 +37,38 @@ notice in the header (Apache License 2.0, section 4(b)). The notices are added b
 | `d434cac` | `org.threeten.bp.Duration` | `TestDuration` | `Duration.toHoursPart()`, `toMinutesPart()` |
 | `d71c2c6` | `TReader` | `BufferedReaderTest` | `Reader.transferTo(Writer)` |
 
-Similarity audit against OpenJDK (before every release): not yet performed for these fixes.
+Additions of the T308c step (each in its own commit on top of the stack, with tests):
+
+| Class | Test | Change |
+|---|---|---|
+| `TScanner`, `TInputMismatchException` | `ScannerTest` | `java.util.Scanner` and `InputMismatchException`, ported from Apache Harmony (see below) |
+| `TConsoleInputStream`, `StdinBuffer` | `StandardInputTest` | `System.in` reads synchronously from an in-memory buffer set before the program starts |
+| `org.threeten.bp.Duration` | `TestDuration` | `toHoursPart()` and `toMinutesPart()` rewritten from `getSeconds()` (similarity audit of the first version) |
+
+## Code ported from Apache Harmony
+
+Apache Harmony (Apache License 2.0) is the one allowed source of ported code. Ported files keep the Apache Software
+Foundation header, carry a modification notice (section 4(b)) and have an entry in `NOTICE`.
+
+- Source: `https://github.com/apache/harmony-classlib`, revision `ee663b95e84093405985d9557a925b651a0f69b3`
+  (2010-02-12), `modules/luni/src/main/java/java/util/Scanner.java` and `.../InputMismatchException.java`.
+- `TScanner` (classlib): trimmed to the constructors for `String`, `InputStream` (UTF-8 or a named charset) and
+  `Readable`, `close`, `delimiter`, `useDelimiter`, `useRadix`, `radix`, `locale`, `ioException`, `hasNext*`, `next`,
+  `next<Type>` and `nextLine`. Removed: `File` and channel constructors, `BigDecimal`/`BigInteger`, `findInLine`,
+  `findWithinHorizon`, `skip`, `match`, `next(Pattern)`, `next(String)`, `useLocale`, and the Harmony message catalog.
+  Number patterns are built once per radix instead of on every call; `null` prefixes and suffixes returned by TeaVM's
+  `DecimalFormat` are treated as empty. The scanning algorithm is unchanged.
+- `TInputMismatchException`: ported as is, renamed.
+
+## Standard input
+
+`System.in` is a synchronous stream over an in-memory buffer. The integration layer fills it before the program
+starts with `org.teavm.classlib.impl.console.StdinBuffer.set(byte[])` or `set(String)` (UTF-8); a program that starts
+without it sees an empty input (end of stream, no exception). There is no asynchronous API and no `System.setIn`.
+
+Similarity audit against OpenJDK (before every release): the first six fixes were audited once; only the `Duration`
+parts fix was judged too similar and has been rewritten (T308c). The rewrite, the code ported from Apache Harmony and
+the standard input buffer are audited again before the first release.
 
 ## Rules
 
